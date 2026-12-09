@@ -50,6 +50,7 @@ Common options:
 - `-x`, `--exclude VALUE` Hide specific files from the diff for message generation
 - `--debug-prompt` Print the prompt before executing the engine
 - `--debug-command` Print the engine command before execution
+- `--trust` Trust the repository TOML config and exit (useful for non-interactive environments)
 - `-h`, `--help` Show help
 
 ## Configuration
@@ -67,6 +68,7 @@ Configuration is layered. Later layers override earlier ones:
 | 7 (highest) | Command-line flags |
 
 Repository TOML config is applied only after an initial trust prompt, since it is a tracked file that could be set by a repo maintainer.
+In non-interactive environments (CI, scripts, agents) where no prompt can be shown, run `git ai-commit --trust` once after reviewing the file. Trust is tied to the file's content, so it must be granted again whenever the file changes.
 
 ### TOML config files
 

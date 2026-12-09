@@ -139,3 +139,13 @@ func TestParseArgs_EditShortCluster(t *testing.T) {
 		t.Error("expected edit to be true")
 	}
 }
+
+func TestParseArgs_Trust(t *testing.T) {
+	opts, err := parseArgs([]string{"--trust"})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !opts.trust {
+		t.Error("expected trust=true")
+	}
+}

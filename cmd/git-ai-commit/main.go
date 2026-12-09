@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"git-ai-commit/internal/app"
+	"git-ai-commit/internal/config"
 )
 
 var (
@@ -28,6 +29,7 @@ type options struct {
 	excludeFiles []string
 	debugPrompt  bool
 	debugCommand bool
+	trust        bool
 }
 
 func main() {
@@ -44,6 +46,15 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		printUsage(os.Stderr)
 		os.Exit(2)
+	}
+	if opts.trust {
+		path, err := config.TrustRepoConfig()
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		fmt.Printf("Trusted repo config: %s\n", path)
+		return
 	}
 	if err := app.Run(
 		opts.context,
@@ -105,6 +116,8 @@ func parseArgs(args []string) (options, error) {
 				opts.debugPrompt = true
 			case "debug-command":
 				opts.debugCommand = true
+			case "trust":
+				opts.trust = true
 			default:
 				return opts, fmt.Errorf("unknown option --%s", name)
 			}
@@ -233,6 +246,7 @@ func printUsage(out *os.File) {
 	fmt.Fprintln(out, "  -x, --exclude VALUE       Hide specific files from the diff for message generation")
 	fmt.Fprintln(out, "  --debug-prompt            Print the prompt before executing the engine")
 	fmt.Fprintln(out, "  --debug-command           Print the engine command before execution")
+	fmt.Fprintln(out, "  --trust                   Trust the repo config (git-ai-commit.toml) and exit")
 	fmt.Fprintln(out, "  -h, --help                Show help")
 	fmt.Fprintln(out, "  --version                 Show version information")
 }

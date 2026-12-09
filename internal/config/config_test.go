@@ -654,3 +654,84 @@ func trustRepoConfig(t *testing.T, repoRoot, repoConfigPath string) {
 		t.Fatalf("write trusted repo list: %v", err)
 	}
 }
+
+func TestTrustRepoConfigNonInteractive(t *testing.T) {
+	base := t.TempDir()
+	repo := filepath.Join(base, "repo")
+	if err := os.MkdirAll(repo, 0o755); err != nil {
+		t.Fatalf("mkdir repo: %v", err)
+	}
+	runGit(t, repo, "init")
+
+	repoConfig := filepath.Join(repo, "git-ai-commit.toml")
+	if err := os.WriteFile(repoConfig, []byte("engine = 'codex'\n"), 0o644); err != nil {
+		t.Fatalf("write repo config: %v", err)
+	}
+
+	configHome := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", configHome)
+
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("pipe: %v", err)
+	}
+	defer func() { _ = r.Close() }()
+	defer func() { _ = w.Close() }()
+	origStdin := os.Stdin
+	os.Stdin = r
+	defer func() { os.Stdin = origStdin }()
+
+	withDir(t, repo, func() {
+		path, err := TrustRepoConfig()
+		if err != nil {
+			t.Fatalf("TrustRepoConfig error: %v", err)
+		}
+		if filepath.Base(path) != "git-ai-commit.toml" {
+			t.Fatalf("path = %q", path)
+		}
+		cfg, err := Load()
+		if err != nil {
+			t.Fatalf("Load error after trust: %v", err)
+		}
+		if cfg.DefaultEngine != "codex" {
+			t.Fatalf("DefaultEngine = %q", cfg.DefaultEngine)
+		}
+	})
+}
+
+func TestTrustRepoConfigWithoutRepoConfig(t *testing.T) {
+	repo := t.TempDir()
+	runGit(t, repo, "init")
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+
+	withDir(t, repo, func() {
+		if _, err := TrustRepoConfig(); err == nil {
+			t.Fatal("expected error when no repo config exists")
+		}
+	})
+}
+
+func TestTrustRepoConfigRejectsPromptFileOutsideRoot(t *testing.T) {
+	base := t.TempDir()
+	repo := filepath.Join(base, "repo")
+	if err := os.MkdirAll(repo, 0o755); err != nil {
+		t.Fatalf("mkdir repo: %v", err)
+	}
+	runGit(t, repo, "init")
+
+	repoConfig := filepath.Join(repo, ".git-ai-commit.toml")
+	if err := os.WriteFile(repoConfig, []byte("prompt_file = '../secret.md'\n"), 0o644); err != nil {
+		t.Fatalf("write repo config: %v", err)
+	}
+	configHome := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", configHome)
+
+	withDir(t, repo, func() {
+		if _, err := TrustRepoConfig(); err == nil {
+			t.Fatal("expected error for prompt_file outside repo root")
+		}
+	})
+	if _, err := os.Stat(filepath.Join(configHome, "git-ai-commit", "trusted_repos.json")); !os.IsNotExist(err) {
+		t.Fatalf("trusted list should not be written, stat err = %v", err)
+	}
+}

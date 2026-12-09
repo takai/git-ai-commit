@@ -58,9 +58,9 @@ func loadTrustedRepoConfig(repoRoot, repoConfigPath string) ([]byte, bool, error
 	}
 	if !isInteractiveStdin() {
 		if changed {
-			return nil, false, fmt.Errorf("repo config changed: %s", repoConfigPath)
+			return nil, false, fmt.Errorf("repo config changed: %s (run `git ai-commit --trust` to trust it)", repoConfigPath)
 		}
-		return nil, false, fmt.Errorf("untrusted repo config: %s", repoConfigPath)
+		return nil, false, fmt.Errorf("untrusted repo config: %s (run `git ai-commit --trust` to trust it)", repoConfigPath)
 	}
 
 	if !promptTrust(repoConfigPath, data, changed) {
@@ -76,6 +76,56 @@ func loadTrustedRepoConfig(repoRoot, repoConfigPath string) ([]byte, bool, error
 		return nil, false, err
 	}
 	return data, true, nil
+}
+
+// TrustRepoConfig records the current repository TOML config as trusted
+// without prompting, and returns its path.
+func TrustRepoConfig() (string, error) {
+	repoRoot, repoConfigPath, err := repoConfigPath()
+	if err != nil {
+		return "", err
+	}
+	if repoRoot == "" {
+		return "", fmt.Errorf("not in a git repository")
+	}
+	if repoConfigPath == "" {
+		return "", fmt.Errorf("no repo config found in %s (looked for %s)", repoRoot, strings.Join(repoConfigNames, ", "))
+	}
+
+	repoRootReal, err := realPath(repoRoot)
+	if err != nil {
+		return "", fmt.Errorf("resolve repo root: %w", err)
+	}
+	repoConfigReal, err := realPath(repoConfigPath)
+	if err != nil {
+		return "", fmt.Errorf("resolve repo config: %w", err)
+	}
+	data, err := os.ReadFile(repoConfigPath)
+	if err != nil {
+		return "", fmt.Errorf("read repo config: %w", err)
+	}
+	if err := validateRepoPromptFilePath(data, repoConfigPath, repoRoot); err != nil {
+		return "", err
+	}
+
+	trustPath, err := trustedRepoListPath()
+	if err != nil {
+		return "", err
+	}
+	list, err := loadTrustedRepoList(trustPath)
+	if err != nil {
+		return "", err
+	}
+	_, index, ok := findTrustedEntry(list, repoRootReal, repoConfigReal)
+	list = upsertTrustedEntry(list, trustedRepoEntry{
+		RepoRoot:   repoRootReal,
+		ConfigPath: repoConfigReal,
+		Hash:       computeHash(data),
+	}, index, ok)
+	if err := saveTrustedRepoList(trustPath, list); err != nil {
+		return "", err
+	}
+	return repoConfigPath, nil
 }
 
 func loadTrustedRepoList(path string) (trustedRepoList, error) {

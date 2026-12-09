@@ -1,8 +1,8 @@
 [tools]
-go = "1.26.3"
-golangci-lint = "v2.12.2"
-hk = "1.45.0"
-pkl = "0.31.1"
+go = "1.27.4"
+golangci-lint = "v2.15.0"
+hk = "2.16.0"
+pkl = "0.33.1"
 
 [tasks.build]
 description = "Build the binary"

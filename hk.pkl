@@ -1,5 +1,6 @@
-amends "package://github.com/jdx/hk/releases/download/v1.45.0/hk@1.45.0#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v1.45.0/hk@1.45.0#/Builtins.pkl"
+amends "hk:/Config.pkl"
+
+import "hk:/Builtins.pkl"
 
 local linters = new Mapping<String, Step> {
   ["newlines"] = Builtins.newlines

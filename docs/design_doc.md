@@ -29,16 +29,16 @@ The primary responsibility of the tool is orchestration between Git and LLMs, no
 
 ## Core Design Principles
 
-1. **Thin Wrapper**  
+1. **Thin Wrapper**
    Git handles Git. LLMs handle generation. This tool coordinates.
 
-2. **Safe by Default**  
+2. **Safe by Default**
    If preconditions fail or generation fails, no commit is performed.
 
-3. **Configurable, Not Opinionated**  
+3. **Configurable, Not Opinionated**
    The tool provides good defaults but allows users to override rules and formats.
 
-4. **Engine Agnostic**  
+4. **Engine Agnostic**
    LLM backends are interchangeable via a common interface.
 
 ---
@@ -72,18 +72,18 @@ Git diffs and user context are treated as separate logical inputs.
 
 The tool supports multiple LLM execution backends:
 
-- Development agent CLIs  
-  - claude code  
-  - codex  
-  - cursor-agent  
+- Development agent CLIs
+  - claude code
+  - codex
+  - cursor-agent
 
-- Local LLMs  
-  - ollama  
+- Local LLMs
+  - ollama
 
-- APIs  
-  - OpenAI  
-  - Claude  
-  - Gemini  
+- APIs
+  - OpenAI
+  - Claude
+  - Gemini
 
 All backends conform to a shared interface:
 

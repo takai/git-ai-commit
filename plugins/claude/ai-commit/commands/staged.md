@@ -1,5 +1,5 @@
 ---
-allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git ai-commit:*)
+allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git ai-commit:*), Bash(git branch:*), Bash(git log:*)
 context: fork
 description: Commit staged changes using git-ai-commit
 argument-hint: ""
@@ -16,15 +16,12 @@ argument-hint: ""
 
 Create a Git commit **only from already staged changes**.
 
-Follow these rules strictly:
-
-- Do NOT stage, unstage, or modify any files.
+- Do not stage, unstage, or modify any files: the user chose what goes into this commit.
 - If there are no staged changes, do nothing.
 - If the repository is in a merge, rebase, or cherry-pick state, stop immediately and report the state. Do not attempt a commit.
 - Generate and apply the commit by invoking `git ai-commit`.
 - Pass a short, human-readable summary via `--context` that describes the intent and the logical unit of this commit.
 - Do not manually write a commit message and run `git commit` directly.
 - If `git ai-commit` fails, stop immediately and report the error. Do not retry.
-- Do not output explanations or confirmations.
 
-Respond with tool invocations only.
+Don't narrate while working. When you finish, reply with the commit's hash and subject, or one line saying why you stopped.

@@ -1,5 +1,5 @@
 ---
-allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git add:*), Bash(git reset:*), Bash(git ai-commit:*), Bash(git log:*)
+allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git add:*), Bash(git reset:*), Bash(git ai-commit:*), Bash(git log:*), Bash(git branch:*)
 context: fork
 description: Organize changes into atomic commits using git-ai-commit
 argument-hint: ""
@@ -15,26 +15,13 @@ argument-hint: ""
 
 ## Your task
 
-Your goal is to organize the current set of unstaged/staged changes into atomic, logical commits.
+Organize all pending changes (staged and unstaged) into atomic, logical commits, one per coherent unit of work (a refactor, a feature, a fix, docs, tests), until `git status` is clean.
 
-You must create multiple commits if needed. Prefer small, coherent commits over a single large commit.
+For each unit:
 
-### Process
-
-1) Analyze
-- Use the context above (and additional `git status` / `git diff` tool calls if needed) to understand all pending changes.
-- Mentally group changes into logical units (e.g., "refactor", "feature", "bugfix", "docs", "tests").
-
-2) Execute loop (repeat for each logical unit)
-- Step A: Identify the exact files or hunks that belong to one unit.
-- Step B: Stage only that unit.
-  - Use `git add <path>` to stage entire files.
-  - When a file contains changes belonging to different logical units, stage the whole file in the unit where the majority of changes belong.
-  - If you staged something by mistake, fix it with `git reset <path>`.
-- Step C: Create the commit by invoking `git ai-commit`.
-  - Pass a short, human-readable summary via `--context` that describes the intent and the logical unit of this commit.
-  - Do not manually write a commit message and run `git commit` directly.
-- Step D: Repeat until `git status` is clean (no staged or unstaged changes).
+- Stage only its files with `git add <path>`. Staging works on whole files, so a file that mixes units goes with the unit most of its changes belong to. Undo a mistaken stage with `git reset <path>`.
+- Commit by invoking `git ai-commit`, passing a short, human-readable summary via `--context` that describes the intent and the logical unit of this commit.
+- Do not manually write a commit message and run `git commit` directly.
 
 ### Safety rules
 
@@ -44,5 +31,5 @@ You must create multiple commits if needed. Prefer small, coherent commits over 
 
 ### Output rules
 
-- Respond with tool invocations only (no explanations, no confirmations).
+- Don't narrate while working. When you finish, list each commit's hash and subject, or say why you stopped.
 - Do not use any tools other than those listed in `allowed-tools`.
